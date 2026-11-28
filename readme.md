@@ -1,12 +1,10 @@
-﻿
-@'
-# AWS EC2 Enterprise Web Server Lab
+﻿# AWS EC2 Enterprise Web Server Lab
 
 ## Project Overview
 
-This project demonstrates the deployment, configuration, security, and troubleshooting of a small AWS EC2 web server using Amazon Linux 2023 and Apache HTTP Server.
+This project demonstrates the deployment, configuration, security, and troubleshooting of an AWS EC2 web server using Amazon Linux 2023 and Apache HTTP Server.
 
-The lab follows an enterprise-oriented approach, with particular attention to network isolation, secure administration, encrypted storage, system monitoring, and cost control.
+The lab follows an enterprise-oriented approach, with particular attention to network segmentation, restricted administration, encrypted storage, system monitoring, and cost control.
 
 ## Architecture
 
@@ -49,7 +47,7 @@ Configuration files:
 
 ## Validation and Troubleshooting
 
-The following checks were successfully performed on the running instance:
+The following checks were successfully performed on the instance:
 
 | Test | Result |
 |---|---|
@@ -77,15 +75,15 @@ These values are observations from the lab session, not performance guarantees.
 
 ```text
 aws-ec2-entreprise-lab/
-â”œâ”€â”€ architecture/
-â”œâ”€â”€ documentation/
-â”‚   â””â”€â”€ architecture.md
-â”œâ”€â”€ evidence/
-â”œâ”€â”€ scripts/
-â”‚   â”œâ”€â”€ ebs-mapping.json
-â”‚   â””â”€â”€ user-data.sh
-â”œâ”€â”€ terraform/
-â””â”€â”€ readme.md
+|-- architecture/
+|-- documentation/
+|   `-- architecture.md
+|-- evidence/
+|-- scripts/
+|   |-- ebs-mapping.json
+|   `-- user-data.sh
+|-- terraform/
+`-- readme.md
 ```
 
 ## Cost Management
@@ -105,6 +103,7 @@ Stopping an EC2 instance does not automatically eliminate EBS storage charges. R
 ## Current Scope and Future Improvements
 
 Completed:
+
 - VPC and public subnet configuration.
 - Internet Gateway and routing.
 - Security Group configuration.
@@ -114,6 +113,7 @@ Completed:
 - Linux resource and log inspection.
 
 Future improvements:
+
 - Add architecture diagrams and evidence screenshots.
 - Add Terraform infrastructure definitions.
 - Configure CloudWatch monitoring and alarms.
