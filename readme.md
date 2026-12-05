@@ -132,21 +132,32 @@ No existing S3 buckets or unrelated AWS resources were modified as part of this 
 
 Designed and prepared a secure private Amazon RDS PostgreSQL architecture using Terraform, integrated with an existing enterprise VPC and EC2 environment.
 
+This project demonstrates secure database networking, Infrastructure as Code, encryption, backup configuration, and cost-aware cloud architecture.
+
 ### Architecture Components
 
-- Two planned private subnets across separate Availability Zones
-- Amazon RDS PostgreSQL 16.16
-- Instance class: `db.t4g.micro`
-- Encrypted GP3 storage using AWS-managed KMS encryption
-- Private database connectivity
-- Security Group allowing PostgreSQL access only from the EC2 Security Group
-- Automated backups with 7-day retention
-- RDS deletion protection
-- AWS Secrets Manager integration for master credentials
+- Two private subnets across separate Availability Zones (`us-east-1a` and `us-east-1b`).
+- Amazon RDS PostgreSQL 16.16.
+- Instance class: `db.t4g.micro`.
+- 20 GiB GP3 encrypted storage using the AWS-managed RDS KMS key.
+- Storage autoscaling capped at 30 GiB.
+- Private database connectivity (`publicly_accessible = false`).
+- Security Group allowing PostgreSQL traffic (TCP 5432) only from the existing EC2 Security Group.
+- No NAT Gateway or direct internet route for the private database subnets.
+- Automated backups with 7-day retention.
+- RDS deletion protection enabled.
+- AWS Secrets Manager integration for master credentials.
+- PostgreSQL TLS enforcement using the default RDS PostgreSQL parameter configuration (`rds.force_ssl`).
+
+### Availability and Resilience
+
+- The DB subnet group spans two Availability Zones.
+- `multi_az = false`: the planned database instance is not configured for Multi-AZ high availability.
+- Automated backups and deletion protection provide additional recovery safeguards.
 
 ### Infrastructure as Code
 
-Terraform configuration includes:
+Terraform configuration is organized under `terraform/rds/`:
 
 - `provider.tf`
 - `variables.tf`
@@ -155,17 +166,37 @@ Terraform configuration includes:
 - `rds.tf`
 - `outputs.tf`
 
+### Security Considerations
+
+- Database is not publicly accessible.
+- PostgreSQL access is restricted to the EC2 Security Group.
+- Storage encryption is enabled using AWS KMS.
+- Master credentials are managed through AWS Secrets Manager.
+- No database password is exposed through Terraform outputs.
+- Terraform state must be protected because it may contain sensitive infrastructure information.
+
 ### Validation
 
-- Terraform initialization completed
-- Terraform formatting verified
-- Terraform configuration validated successfully
-- AWS PostgreSQL engine and instance compatibility checked
+- Terraform formatting verified.
+- Terraform configuration validated successfully.
+- PostgreSQL engine and instance compatibility checked.
+- Existing VPC subnet CIDRs checked for overlap.
+- Availability Zones confirmed available in `us-east-1`.
+
+### Cost Considerations
+
+The planned configuration has an indicative estimated cost of approximately $14.38 per month when running continuously for 730 hours.
+
+This estimate excludes taxes, data transfer, additional backup storage, and other usage-dependent charges.
+
+The configuration has not been deployed because the estimated monthly cost exceeds the project's current $10 budget.
 
 ### Deployment Status
 
 Terraform configuration prepared and validated locally.
 
-**No RDS infrastructure or new networking resources have been deployed.**
+**No RDS instance, DB subnet group, private subnet, or RDS Security Group has been deployed.**
 
-Deployment requires a separate cost review and explicit authorization.
+Deployment requires a separate security review, updated cost estimate, and explicit authorization.
+
+No billable AWS resources may be created without prior approval.
