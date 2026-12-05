@@ -1,26 +1,17 @@
-﻿# Private keys and credentials
-*.pem
-*.key
-*.ppk
-.aws/
-
-# Terraform generated files
-.terraform/
+﻿# Terraform
+**/.terraform/*
 *.tfstate
 *.tfstate.*
 *.tfplan
 crash.log
+crash.*.log
+
+# Local Terraform variables
+*.tfvars
+*.tfvars.json
+# Terraform local overrides and backups
 override.tf
-override.tf.json
 *_override.tf
-*_override.tf.json
-
-# Local environment files
-.env
-.env.*
-!.env.example
-
-# AWS CLI exports and private evidence
-*credentials*
-*secret*
-*-real-events*
+*.backup
+.terraformrc
+terraform.rc

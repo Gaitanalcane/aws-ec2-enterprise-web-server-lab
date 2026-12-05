@@ -125,3 +125,47 @@ Future improvements:
 This is an educational lab, not a production deployment.
 
 No existing S3 buckets or unrelated AWS resources were modified as part of this project.
+
+## Additional Project: Private Amazon RDS PostgreSQL with Terraform
+
+### Overview
+
+Designed and prepared a secure private Amazon RDS PostgreSQL architecture using Terraform, integrated with an existing enterprise VPC and EC2 environment.
+
+### Architecture Components
+
+- Two planned private subnets across separate Availability Zones
+- Amazon RDS PostgreSQL 16.16
+- Instance class: `db.t4g.micro`
+- Encrypted GP3 storage using AWS-managed KMS encryption
+- Private database connectivity
+- Security Group allowing PostgreSQL access only from the EC2 Security Group
+- Automated backups with 7-day retention
+- RDS deletion protection
+- AWS Secrets Manager integration for master credentials
+
+### Infrastructure as Code
+
+Terraform configuration includes:
+
+- `provider.tf`
+- `variables.tf`
+- `networking.tf`
+- `security.tf`
+- `rds.tf`
+- `outputs.tf`
+
+### Validation
+
+- Terraform initialization completed
+- Terraform formatting verified
+- Terraform configuration validated successfully
+- AWS PostgreSQL engine and instance compatibility checked
+
+### Deployment Status
+
+Terraform configuration prepared and validated locally.
+
+**No RDS infrastructure or new networking resources have been deployed.**
+
+Deployment requires a separate cost review and explicit authorization.
