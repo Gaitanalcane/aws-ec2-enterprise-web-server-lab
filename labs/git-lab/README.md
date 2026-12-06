@@ -20,10 +20,30 @@ Practice professional Git version control workflows using Linux (Ubuntu WSL2).
 ## Lab Progress
 - [x] Create a dedicated Git lab directory
 - [x] Create this README file
-- [ ] Practice selective staging
-- [ ] Create a commit
-- [ ] Create and merge feature branches
-- [ ] Resolve a merge conflict
+- [x] Practice selective staging
+- [x] Create a commit
+- [x] Create and merge feature branches
+- [x] Resolve a merge conflict
 
 ## Key Principle
 Understand -> Practice -> Document -> Share
+## 5. Merge Conflict Resolution
+
+### Scenario
+Simulated two developers modifying the same application version.
+
+### Branches
+- feature/git-lab: Application version 2.0
+- feature/git-conflict: Application version 3.0
+
+### Conflict Resolution
+- Identified Git conflict markers.
+- Reviewed both changes.
+- Resolved the conflict manually.
+- Completed the merge commit.
+
+### Skills Demonstrated
+- Git branching and merging
+- Conflict identification
+- Manual conflict resolution
+- Merge history inspection
