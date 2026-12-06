@@ -1,0 +1,45 @@
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven-3.10.2'
+    }
+
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building Java application...'
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Running automated tests...'
+                sh 'mvn test'
+            }
+        }
+
+        stage('Package Verification') {
+            steps {
+                echo 'Packaging application...'
+                sh 'mvn package'
+                sh 'ls -lh target/enterprise-cicd-app-1.0.0.jar'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI Pipeline failed. Check the logs.'
+        }
+
+        always {
+            echo 'Pipeline execution finished.'
+        }
+    }
+}
