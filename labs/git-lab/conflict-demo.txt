@@ -1,1 +1,2 @@
 Application version: 2.0
+Conflict resolution: reviewed and resolved manually.
