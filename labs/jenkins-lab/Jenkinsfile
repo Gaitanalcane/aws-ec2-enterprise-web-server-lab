@@ -40,7 +40,7 @@ pipeline {
                 dir('labs/jenkins-lab') {
                     withSonarQubeEnv('SonarQube-Local') {
                         echo 'Analyzing code with SonarQube...'
-                        sh 'mvn sonar:sonar -Dsonar.projectKey=Enterprise-CI-CD-App'
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar -Dsonar.projectKey=Enterprise-CI-CD-App'
                     }
                 }
             }
