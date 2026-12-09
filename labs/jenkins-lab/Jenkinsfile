@@ -35,6 +35,17 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                dir('labs/jenkins-lab') {
+                    withSonarQubeEnv('SonarQube-Local') {
+                        echo 'Analyzing code with SonarQube...'
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=Enterprise-CI-CD-App'
+                    }
+                }
+            }
+        }
+
         stage('Package Verification') {
             steps {
                 dir('labs/jenkins-lab') {
