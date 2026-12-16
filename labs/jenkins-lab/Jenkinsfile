@@ -17,20 +17,11 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Build, Test & Coverage') {
             steps {
                 dir('labs/jenkins-lab') {
-                    echo 'Building Java application...'
-                    sh 'mvn clean compile'
-                }
-            }
-        }
-
-        stage('Test') {
-            steps {
-                dir('labs/jenkins-lab') {
-                    echo 'Running automated tests...'
-                    sh 'mvn test'
+                    echo 'Building, testing and generating JaCoCo coverage report...'
+                    sh 'mvn clean verify'
                 }
             }
         }
@@ -40,7 +31,7 @@ pipeline {
                 dir('labs/jenkins-lab') {
                     withSonarQubeEnv('SonarQube-Local') {
                         echo 'Analyzing code with SonarQube...'
-                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar -Dsonar.projectKey=Enterprise-CI-CD-App'
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar -Dsonar.projectKey=Enterprise-CI-CD-App -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                     }
                 }
             }
@@ -64,8 +55,7 @@ pipeline {
         stage('Package Verification') {
             steps {
                 dir('labs/jenkins-lab') {
-                    echo 'Packaging application...'
-                    sh 'mvn package'
+                    echo 'Verifying packaged application...'
                     sh 'ls -lh target/enterprise-cicd-app-1.0.0.jar'
                 }
             }
