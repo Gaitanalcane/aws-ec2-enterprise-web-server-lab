@@ -1,0 +1,24 @@
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    ports:
+      ##- "9090:9090"
+      - "127.0.0.1:9091:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.54.0
+    command:
+      - "--disable_metrics=disk"
+    container_name: cadvisor
+    ##ports:
+     ## - "8085:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    privileged: false
