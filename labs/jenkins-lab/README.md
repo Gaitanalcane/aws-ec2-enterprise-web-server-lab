@@ -1,12 +1,21 @@
-# Enterprise CI/CD Pipeline with Jenkins and Maven
+
+# Enterprise CI/CD Pipeline with Jenkins, Maven and SonarQube
 
 ## 1. Project Overview
 
-This project demonstrates a local enterprise-style CI/CD pipeline using Jenkins, Maven, Java 21, and JUnit 5.
+This project demonstrates an enterprise-style Continuous Integration (CI) pipeline built locally using Jenkins, Maven, Java 21, JUnit 5, and SonarQube.
 
-The objective is to automate source code checkout, compilation, testing, and packaging.
+The objective is to automate the software integration lifecycle, including:
 
-This first phase runs locally using Docker and Jenkins. No AWS resources are deployed.
+- Source code checkout from GitHub.
+- Java application compilation.
+- Automated unit testing.
+- Static code analysis.
+- Quality Gate enforcement.
+- Application packaging and artifact verification.
+- Automated JUnit test report publishing in Jenkins.
+
+The initial implementation runs locally using Docker and Jenkins. No AWS resources are deployed.
 
 ## 2. Architecture
 
@@ -16,42 +25,177 @@ GitHub Repository
 Jenkins Pipeline
        |
        v
-Checkout Source Code
+
+1. Checkout
        |
        v
-Maven Build
+2. Build, Test & Coverage
+   Maven: mvn clean verify
+   JUnit 5 + JaCoCo
        |
        v
-JUnit Automated Tests
+3. SonarQube Analysis
+   Static Code Analysis
+   JaCoCo XML Report Import
        |
        v
-Maven Package
+4. Quality Gate
        |
+       +------ PASSED ------+
+       |                    |
+       |                  FAILED
+       v                    |
+5. Package Verification    v
+       |               Pipeline Stops
        v
-Executable JAR Artifact
+Executable JAR
 
 ## 3. Technology Stack
 
 | Technology | Purpose |
-|---|---|
-| Jenkins | CI/CD orchestration |
-| Docker | Jenkins container runtime |
-| Maven 3.10.2 | Java build automation |
+| --- | --- |
+| Jenkins | CI/CD pipeline orchestration |
+| Docker | Container runtime |
 | Java 21 | Application development |
-| JUnit 5 | Automated testing |
+| Maven 3.10.2 | Build automation |
+| JUnit 5 | Automated unit testing |
+| Maven Surefire | Test execution and XML report generation |
+| JaCoCo 0.8.14 | Code coverage measurement |
+| SonarQube Community | Static code analysis and Quality Gate |
+| PostgreSQL 16 | SonarQube database |
 | GitHub | Source code management |
 | Git | Version control |
 
-## 4. Pipeline Stages
+## 4. Jenkins Pipeline Stages
 
-1. **Checkout:** Retrieves source code from the GitHub master branch.
-2. **Build:** Compiles the Java application using `mvn clean compile`.
-3. **Test:** Executes automated tests using `mvn test`.
-4. **Package Verification:** Packages the application and verifies the generated JAR.
+The Jenkins pipeline contains five stages defined in the Jenkinsfile.
 
-## 5. Build Results
+### Stage 1 — Checkout
 
-First successful Jenkins execution:
+Retrieves the source code from the GitHub repository.
+
+```groovy
+checkout scm
+```
+
+### Stage 2 — Build, Test & Coverage
+
+Compiles the application, executes automated tests, generates the JaCoCo coverage report, and packages the application.
+
+```bash
+mvn clean verify
+```
+
+This stage uses:
+
+- Maven Compiler Plugin to compile the Java application.
+- JUnit 5 to execute automated unit tests.
+- Maven Surefire to generate XML test reports.
+- JaCoCo to measure code coverage and generate an XML report.
+
+### Stage 3 — SonarQube Analysis
+
+Performs static code analysis and imports the JaCoCo XML coverage report.
+
+```bash
+mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
+-Dsonar.projectKey=Enterprise-CI-CD-App \
+-Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+```
+
+SonarQube evaluates code quality, security, reliability, maintainability, and test coverage.
+
+### Stage 4 — Quality Gate
+
+Jenkins waits for the SonarQube Quality Gate result.
+
+```groovy
+def qualityGate = waitForQualityGate()
+
+if (qualityGate.status != 'OK') {
+    error 'Pipeline stopped: Quality Gate failed!'
+}
+```
+
+If the Quality Gate fails, the pipeline stops before package verification.
+
+### Stage 5 — Package Verification
+
+Verifies that Maven generated the expected application JAR.
+
+```bash
+ls -lh target/enterprise-cicd-app-1.0.0.jar
+```
+
+The JAR is generated during the `mvn clean verify` lifecycle.
+
+
+## 5. Automated Test Report Publishing
+
+JUnit reports are automatically published through Jenkins Declarative Pipeline post-actions.
+
+```groovy
+post {
+    success {
+        echo 'CI Pipeline completed successfully!'
+    }
+
+    failure {
+        echo 'CI Pipeline failed. Check the logs.'
+    }
+
+    always {
+        dir('labs/jenkins-lab') {
+            junit 'target/surefire-reports/TEST-*.xml'
+        }
+
+        echo 'Pipeline execution finished.'
+    }
+}
+```
+
+### Why JUnit Publishing Matters
+
+- Provides test results directly in the Jenkins interface.
+- Displays passed, failed, and skipped tests.
+- Supports multiple XML test reports.
+- Preserves test visibility when a later pipeline stage fails, provided the reports were generated.
+
+JUnit publishing does not execute tests. Maven Surefire executes the tests and generates the reports.
+
+### Code Coverage with JaCoCo
+
+JaCoCo measures how much of the application code is executed during automated tests.
+
+The Maven JaCoCo plugin generates the coverage reports during the `verify` phase.
+
+Generated reports:
+
+- `target/jacoco.exec` — raw execution data.
+- `target/site/jacoco/index.html` — human-readable HTML coverage report.
+- `target/site/jacoco/jacoco.xml` — XML report imported by SonarQube.
+- `target/site/jacoco/jacoco.csv` — coverage data in CSV format.
+
+#### Local Coverage Results
+
+The local Maven validation reported:
+
+| Metric | Result |
+| --- | ---: |
+| Instruction Coverage | 66.67% |
+| Line Coverage | 75.00% |
+| Method Coverage | 66.67% |
+| Branch Coverage | No branches measured |
+
+SonarQube successfully imported the JaCoCo XML report and displayed 75.0% code coverage.
+
+Instruction coverage and line coverage are different metrics. A single source-code line can generate multiple bytecode instructions, so their percentages may differ.
+
+Branch coverage is not applicable to the current application because no branches were measured.
+
+## 6. Build Results and Validation
+
+### Initial Successful Execution
 
 - Jenkins Job: `enterprise-cicd-pipeline`
 - Build Number: `#1`
@@ -62,7 +206,29 @@ First successful Jenkins execution:
 - Artifact Size: approximately 2.5 KB
 - Execution Time: approximately 1 minute 3 seconds
 
-## 6. Artifact Location
+### Latest Validated Execution
+
+- Jenkins Job: `enterprise-cicd-pipeline`
+- Build Number: `#9`
+- Build Status: `SUCCESS`
+- Build, Test & Coverage: `SUCCESS`
+- SonarQube Analysis: `SUCCESS`
+- SonarQube Quality Gate: `PASSED`
+- JUnit Tests: 2 passed
+- Failed Tests: 0
+- Skipped Tests: 0
+- JaCoCo XML Report: Successfully generated and imported into SonarQube
+- SonarQube Code Coverage: 75.0%
+- Security Rating: A
+- Reliability Rating: A
+- Maintainability Rating: A
+- Package Verification: `SUCCESS`
+
+The latest execution confirms that the application was successfully compiled, tested, analyzed, and packaged.
+
+JaCoCo measures code coverage during the Maven build, while SonarQube imports the generated XML report to display the coverage metric.
+
+## 7. Artifact Location
 
 ```text
 labs/jenkins-lab/target/enterprise-cicd-app-1.0.0.jar
@@ -70,7 +236,7 @@ labs/jenkins-lab/target/enterprise-cicd-app-1.0.0.jar
 
 The `target/` directory is excluded from Git using `.gitignore`.
 
-## 7. Repository Structure
+## 8. Repository Structure
 
 ```text
 labs/jenkins-lab/
@@ -78,31 +244,54 @@ labs/jenkins-lab/
 ├── Jenkinsfile
 ├── pom.xml
 ├── README.md
-└── src/
-    ├── main/java/com/company/app/
-    │   └── App.java
-    └── test/java/com/company/app/
-        └── AppTest.java
+├── evidence/
+├── src/
+│   ├── main/java/com/company/app/
+│   │   └── App.java
+│   └── test/java/com/company/app/
+│       └── AppTest.java
+└── target/
 ```
 
-## 8. Security and Cost Considerations
+## 9. Security and Cost Considerations
 
-- Jenkins is running locally in Docker.
-- Jenkins web access is bound to localhost.
-- No AWS resources were created for this phase.
-- No AWS charges were incurred by this local pipeline exercise.
+- Jenkins runs locally using Docker.
+- Jenkins is accessed through localhost.
+- SonarQube and its database run in local Docker containers.
+- No AWS resources were deployed for this phase.
 - Jenkins credentials and private SSH keys are not stored in the repository.
+- AWS integration will require a separate cost review and explicit approval.
 
-## 9. Next Improvements
+## 10. Lessons Learned
 
-- Integrate SonarQube for static code analysis.
-- Add Docker image build and validation.
-- Introduce automated quality gates.
-- Extend the pipeline with deployment automation.
-- Integrate AWS EC2 and CloudWatch only after cost review and explicit approval.
+This project provided practical experience with:
 
-## 10. Conclusion
+- Jenkins Declarative Pipeline syntax.
+- GitHub source code integration.
+- Maven build lifecycle.
+- Automated Java unit testing.
+- Maven Surefire reports.
+- SonarQube static code analysis.
+- Quality Gate enforcement.
+- Jenkins post-build actions.
+- JUnit report publishing.
+- Git staging, commits, and remote repository management.
 
-The first Jenkins CI pipeline executed successfully.
+## 11. Next Improvements
 
-The project demonstrates automated source checkout, Java compilation, unit testing, and artifact packaging using Jenkins and Maven.
+Planned improvements include:
+
+1. Add more Java unit tests.
+2. Introduce controlled test failure scenarios for troubleshooting practice.
+3. Build and validate Docker images.
+4. Integrate Prometheus and Grafana for monitoring.
+5. Introduce deployment automation.
+6. Explore AWS EC2 and CloudWatch after cost estimation and explicit approval.
+
+## 12. Conclusion
+
+This project demonstrates a functional local enterprise-style CI/CD pipeline using Jenkins, Maven, Java, JUnit 5, and SonarQube.
+
+The pipeline successfully automates source code checkout, compilation, testing, static analysis, Quality Gate enforcement, packaging, and JUnit report publishing.
+
+The implementation provides a foundation for future DevOps automation, monitoring, and cloud deployment projects.
