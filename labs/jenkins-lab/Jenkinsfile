@@ -102,7 +102,7 @@ pipeline {
 
                         echo "Building Docker image: ${IMAGE}"
 
-                        docker build -t "$IMAGE" .
+                        docker buildx build --load -t "$IMAGE" .
 
                         echo "Running Docker container..."
 
