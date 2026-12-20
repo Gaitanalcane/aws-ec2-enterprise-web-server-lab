@@ -209,24 +209,29 @@ Branch coverage is not applicable to the current application because no branches
 ### Latest Validated Execution
 
 - Jenkins Job: `enterprise-cicd-pipeline`
-- Build Number: `#9`
+- Build Number: `#11`
 - Build Status: `SUCCESS`
-- Build, Test & Coverage: `SUCCESS`
+- Git Revision: `d144012`
+- Maven Build, Testing & Coverage: `SUCCESS`
 - SonarQube Analysis: `SUCCESS`
-- SonarQube Quality Gate: `PASSED`
-- JUnit Tests: 2 passed
-- Failed Tests: 0
-- Skipped Tests: 0
-- JaCoCo XML Report: Successfully generated and imported into SonarQube
-- SonarQube Code Coverage: 75.0%
-- Security Rating: A
-- Reliability Rating: A
-- Maintainability Rating: A
-- Package Verification: `SUCCESS`
+- SonarQube Quality Gate: `OK`
+- SonarQube Code Coverage: `75.0%`
+- Security Rating: `A`
+- Reliability Rating: `A`
+- Maintainability Rating: `A`
+- JAR Artifact: `enterprise-cicd-app-1.0.0.jar`
+- Artifact Size: approximately 2.6 KB
+- Artifact Transfer: `stash / unstash SUCCESS`
+- Docker Agent: `docker-agent`
+- Docker Image: `enterprise-cicd-app:build-11`
+- Docker Build: `SUCCESS`
+- Docker Smoke Test: `PASSED`
+- Container Output: `Hello from our Enterprise CI/CD Pipeline!`
+- Final Pipeline: `SUCCESS`
 
-The latest execution confirms that the application was successfully compiled, tested, analyzed, and packaged.
-
-JaCoCo measures code coverage during the Maven build, while SonarQube imports the generated XML report to display the coverage metric.
+Build #11 successfully completed the complete local CI/CD workflow,
+including Java compilation, automated testing, SonarQube quality
+validation, Docker image construction, and container smoke testing.
 
 ## 7. Artifact Location
 
@@ -295,3 +300,27 @@ This project demonstrates a functional local enterprise-style CI/CD pipeline usi
 The pipeline successfully automates source code checkout, compilation, testing, static analysis, Quality Gate enforcement, packaging, and JUnit report publishing.
 
 The implementation provides a foundation for future DevOps automation, monitoring, and cloud deployment projects.
+
+## 12. Evidence and Screenshots
+
+### CI/CD Pipeline Architecture
+
+![Enterprise CI/CD Pipeline](evidence/enterprise-cicd-pipeline.png)
+
+### Jenkins Build #11
+
+![Jenkins Build 11 Success](evidence/jenkins-build-11-success.png)
+
+### SonarQube Quality Gate
+
+![SonarQube Quality Gate Passed](evidence/sonarqube-quality-gate-ok.png)
+
+### Docker Build and Smoke Test
+
+![Docker Build Smoke Test](evidence/docker-build-smoke-test-build-11.png)
+
+### Additional Build Evidence
+
+![Jenkins Console Success](evidence/jenkins-console-success.png)
+
+![Maven Artifact Success](evidence/maven-artifact-success.png)
