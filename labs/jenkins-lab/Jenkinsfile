@@ -1,15 +1,15 @@
 pipeline {
-    agent any
+    agent {
+        label 'built-in || master'
+    }
 
     options {
         skipDefaultCheckout(true)
-    }
-
-    tools {
-        maven 'Maven-3.10.2'
+        timestamps()
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Checking out source code from GitHub...'
@@ -18,20 +18,30 @@ pipeline {
         }
 
         stage('Build, Test & Coverage') {
+            tools {
+                maven 'Maven-3.10.2'
+            }
             steps {
                 dir('labs/jenkins-lab') {
-                    echo 'Building, testing and generating JaCoCo coverage report...'
+                    echo 'Building, testing and generating JaCoCo report...'
                     sh 'mvn clean verify'
                 }
             }
         }
 
         stage('SonarQube Analysis') {
+            tools {
+                maven 'Maven-3.10.2'
+            }
             steps {
                 dir('labs/jenkins-lab') {
                     withSonarQubeEnv('SonarQube-Local') {
-                        echo 'Analyzing code with SonarQube...'
-                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar -Dsonar.projectKey=Enterprise-CI-CD-App -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                        echo 'Running SonarQube analysis...'
+                        sh '''
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
+                            -Dsonar.projectKey=Enterprise-CI-CD-App \
+                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+                        '''
                     }
                 }
             }
@@ -42,21 +52,69 @@ pipeline {
                 timeout(time: 5, unit: 'MINUTES') {
                     script {
                         def qualityGate = waitForQualityGate()
+
                         echo "Quality Gate Status: ${qualityGate.status}"
 
                         if (qualityGate.status != 'OK') {
-                            error "Pipeline stopped: Quality Gate failed!"
+                            error 'Pipeline stopped: Quality Gate failed!'
                         }
                     }
                 }
             }
         }
 
-        stage('Package Verification') {
+        stage('Package Verification & Stash') {
             steps {
                 dir('labs/jenkins-lab') {
-                    echo 'Verifying packaged application...'
-                    sh 'ls -lh target/enterprise-cicd-app-1.0.0.jar'
+                    echo 'Verifying application JAR...'
+
+                    sh '''
+                        test -s target/enterprise-cicd-app-1.0.0.jar
+                        test -s Dockerfile
+                        ls -lh target/enterprise-cicd-app-1.0.0.jar
+                    '''
+                }
+
+                stash name: 'docker-context',
+                    includes: 'labs/jenkins-lab/Dockerfile,labs/jenkins-lab/target/enterprise-cicd-app-1.0.0.jar'
+
+                archiveArtifacts(
+                    artifacts: 'labs/jenkins-lab/target/enterprise-cicd-app-1.0.0.jar',
+                    fingerprint: true
+                )
+            }
+        }
+
+        stage('Docker Build & Smoke Test') {
+
+            agent {
+                label 'docker-agent'
+            }
+
+            steps {
+                unstash 'docker-context'
+
+                dir('labs/jenkins-lab') {
+                    sh '''
+                        set -eu
+
+                        IMAGE="enterprise-cicd-app:build-${BUILD_NUMBER}"
+
+                        echo "Building Docker image: ${IMAGE}"
+
+                        docker build -t "$IMAGE" .
+
+                        echo "Running Docker container..."
+
+                        OUTPUT="$(docker run --rm "$IMAGE")"
+
+                        printf '%s\\n' "$OUTPUT"
+
+                        printf '%s\\n' "$OUTPUT" | grep -F \
+                        "Hello from our Enterprise CI/CD Pipeline!"
+
+                        echo "Docker smoke test PASSED."
+                    '''
                 }
             }
         }
@@ -64,17 +122,18 @@ pipeline {
 
     post {
         success {
-            echo 'CI Pipeline completed successfully!'
+            echo 'Complete CI/CD Pipeline SUCCESS!'
         }
 
         failure {
-            echo 'CI Pipeline failed. Check the logs.'
+            echo 'CI/CD Pipeline FAILED. Check Console Output.'
         }
 
         always {
-            dir('labs/jenkins-lab') {
-                junit 'target/surefire-reports/TEST-*.xml'
-            }
+            junit(
+                testResults: 'labs/jenkins-lab/target/surefire-reports/TEST-*.xml',
+                allowEmptyResults: true
+            )
 
             echo 'Pipeline execution finished.'
         }

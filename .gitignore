@@ -15,3 +15,13 @@ override.tf
 *.backup
 .terraformrc
 terraform.rc
+
+# Local secrets and credentials
+/Token généré.txt
+/pass postgresql.txt
+.env
+.env.*
+!.env.example
+
+# Unknown generated file under review
+/{
